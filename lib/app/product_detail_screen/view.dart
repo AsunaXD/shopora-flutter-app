@@ -88,65 +88,12 @@ class ProductDetailView extends ConsumerWidget {
                         ),
                         SizedBox(height: 12.h),
                         SizedBox(
-                          height: 250.h,
+                          height: 270.h,
                           child: Padding(
                             padding: EdgeInsets.symmetric(horizontal: 28.w),
                             child: ProductNetworkImage(
                               imageUrl: product.image,
                               errorIconSize: 48.sp,
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 14.h),
-                        // Preview thumbnail strip (Image 1 nod)
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.w),
-                          child: Container(
-                            padding: EdgeInsets.all(6.r),
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(14.r),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.05),
-                                  blurRadius: 12,
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _MiniThumb(imageUrl: product.image, selected: true),
-                                SizedBox(width: 6.w),
-                                _MiniThumb(
-                                  imageUrl: product.image,
-                                  opacity: 0.72,
-                                ),
-                                SizedBox(width: 6.w),
-                                _MiniThumb(
-                                  imageUrl: product.image,
-                                  opacity: 0.55,
-                                ),
-                                SizedBox(width: 6.w),
-                                Container(
-                                  width: 44.r,
-                                  height: 44.r,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primary,
-                                    borderRadius: BorderRadius.circular(10.r),
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      '+${product.rating.count}',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 10.sp,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
                             ),
                           ),
                         ),
@@ -449,41 +396,4 @@ class _ColorSwatch {
   const _ColorSwatch({required this.name, required this.color});
   final String name;
   final Color color;
-}
-
-class _MiniThumb extends StatelessWidget {
-  const _MiniThumb({
-    required this.imageUrl,
-    this.selected = false,
-    this.opacity = 1.0,
-  });
-
-  final String imageUrl;
-  final bool selected;
-  final double opacity;
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: opacity,
-      child: Container(
-        width: 44.r,
-        height: 44.r,
-        padding: EdgeInsets.all(4.r),
-        decoration: BoxDecoration(
-          color: AppColors.productImageBg,
-          borderRadius: BorderRadius.circular(10.r),
-          border: Border.all(
-            color: selected ? AppColors.primary : Colors.transparent,
-            width: 1.5,
-          ),
-        ),
-        child: ProductNetworkImage(
-          imageUrl: imageUrl,
-          showLoadingIndicator: false,
-          errorIconSize: 16.sp,
-        ),
-      ),
-    );
-  }
 }
