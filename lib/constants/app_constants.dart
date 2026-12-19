@@ -17,7 +17,7 @@ class AppConstants {
   static const Duration sendTimeout = Duration(seconds: 30);
 
   // Timings
-  static const Duration splashDuration = Duration(seconds: 5);
+  static const Duration splashDuration = Duration(seconds: 2);
 
   // Cart & pricing rules
   static const double freeShippingThreshold = 100.0;

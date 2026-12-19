@@ -9,7 +9,7 @@ It uses **Riverpod** (with code generation), **Dio**, **GoRouter**, and **Flutte
 ## Features
 
 - **Splash & Demo Login**
-  - 5-second splash screen with custom assets (`splash.png`, `logo.png`).
+  - 2-second splash screen with custom assets (`splash.png`, `logo.png`).
   - Demo login pre-filled with `111111` — you can enter any value or tap **Skip** to jump straight in.
 
 - **Home (Product Listing)**
