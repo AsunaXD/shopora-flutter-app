@@ -1,7 +1,5 @@
 # Shopora
 
-A Flutter e-commerce demo app built for a technical assignment using **Riverpod**, **Dio**, **GoRouter**, **ScreenUtil**, and the [FakeStore API](https://fakestoreapi.com/products).
-
 ## Features
 
 - **Product Listing:** 2-column grid with live search, category filter, wishlist toggle, and scroll-to-load-more.
