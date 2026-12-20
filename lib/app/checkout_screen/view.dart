@@ -59,14 +59,13 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     FocusScope.of(context).unfocus();
 
-    final fullAddress =
-        '${_addressController.text.trim()}, ${_cityController.text.trim()} ${_zipController.text.trim()}';
-
     final order = await ref.read(checkoutControllerProvider.notifier).placeOrder(
           customerName: _nameController.text,
           email: _emailController.text,
           phone: _phoneController.text,
-          address: fullAddress,
+          streetAddress: _addressController.text,
+          city: _cityController.text,
+          zip: _zipController.text,
         );
 
     if (order != null && mounted) {
@@ -78,6 +77,8 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
   Widget build(BuildContext context) {
     final cartState = ref.watch(cartControllerProvider);
     final checkoutState = ref.watch(checkoutControllerProvider);
+    final checkoutNotifier = ref.read(checkoutControllerProvider.notifier);
+    final isSubmitting = checkoutState.status == CheckoutStatus.submitting;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -153,12 +154,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                               hintText: 'John Doe',
                               prefixIcon: Icon(Icons.person_outline_rounded),
                             ),
-                            validator: (v) {
-                              if (v == null || v.trim().length < 2) {
-                                return 'Please enter your full name.';
-                              }
-                              return null;
-                            },
+                            validator: checkoutNotifier.validateName,
                           ),
                           SizedBox(height: 12.h),
                           _FieldLabel('Email Address'),
@@ -170,15 +166,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                               hintText: 'john@example.com',
                               prefixIcon: Icon(Icons.email_outlined),
                             ),
-                            validator: (v) {
-                              final text = v?.trim() ?? '';
-                              if (text.isEmpty ||
-                                  !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                                      .hasMatch(text)) {
-                                return 'Enter a valid email address.';
-                              }
-                              return null;
-                            },
+                            validator: checkoutNotifier.validateEmail,
                           ),
                           SizedBox(height: 12.h),
                           _FieldLabel('Phone Number'),
@@ -190,14 +178,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                               hintText: '+1 555 019 2834',
                               prefixIcon: Icon(Icons.phone_outlined),
                             ),
-                            validator: (v) {
-                              final digits =
-                                  (v ?? '').replaceAll(RegExp(r'\D'), '');
-                              if (digits.length < 7) {
-                                return 'Enter a valid phone number.';
-                              }
-                              return null;
-                            },
+                            validator: checkoutNotifier.validatePhone,
                           ),
                           SizedBox(height: 12.h),
                           _FieldLabel('Street Address'),
@@ -208,12 +189,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                               hintText: '784A, 3 Berwick St',
                               prefixIcon: Icon(Icons.location_on_outlined),
                             ),
-                            validator: (v) {
-                              if (v == null || v.trim().length < 5) {
-                                return 'Please enter your shipping address.';
-                              }
-                              return null;
-                            },
+                            validator: checkoutNotifier.validateAddress,
                           ),
                           SizedBox(height: 12.h),
                           Row(
@@ -230,12 +206,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                                       decoration: const InputDecoration(
                                         hintText: 'New York',
                                       ),
-                                      validator: (v) {
-                                        if (v == null || v.trim().isEmpty) {
-                                          return 'Required';
-                                        }
-                                        return null;
-                                      },
+                                      validator: checkoutNotifier.validateCity,
                                     ),
                                   ],
                                 ),
@@ -254,12 +225,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                                       decoration: const InputDecoration(
                                         hintText: '10001',
                                       ),
-                                      validator: (v) {
-                                        if (v == null || v.trim().length < 3) {
-                                          return 'Invalid';
-                                        }
-                                        return null;
-                                      },
+                                      validator: checkoutNotifier.validateZip,
                                     ),
                                   ],
                                 ),
@@ -456,9 +422,8 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.charcoal,
                     ),
-                    onPressed:
-                        checkoutState.isSubmitting ? null : _submitOrder,
-                    child: checkoutState.isSubmitting
+                    onPressed: isSubmitting ? null : _submitOrder,
+                    child: isSubmitting
                         ? SizedBox(
                             width: 22.r,
                             height: 22.r,

@@ -44,7 +44,8 @@ class _SplashViewState extends ConsumerState<SplashView>
     final splashState = ref.watch(splashControllerProvider);
 
     ref.listen<SplashState>(splashControllerProvider, (previous, next) {
-      if (next.isReady && previous?.isReady != true) {
+      if (next.status == SplashStatus.ready &&
+          previous?.status != SplashStatus.ready) {
         context.goToLogin();
       }
     });
@@ -164,7 +165,7 @@ class _SplashViewState extends ConsumerState<SplashView>
                           ),
                         ),
                         const Spacer(flex: 2),
-                        if (splashState.hasError) ...[
+                        if (splashState.status == SplashStatus.error) ...[
                           Text(
                             splashState.errorMessage ?? 'Something went wrong.',
                             textAlign: TextAlign.center,

@@ -51,11 +51,15 @@ final class CheckoutServiceProvider
 
 String _$checkoutServiceHash() => r'dff0e00b3d107621eaa339a53559d1dfc534e66f';
 
+/// Manages checkout selections, form validation rules, address formatting, and order placement.
+
 @ProviderFor(CheckoutController)
 final checkoutControllerProvider = CheckoutControllerProvider._();
 
+/// Manages checkout selections, form validation rules, address formatting, and order placement.
 final class CheckoutControllerProvider
     extends $NotifierProvider<CheckoutController, CheckoutState> {
+  /// Manages checkout selections, form validation rules, address formatting, and order placement.
   CheckoutControllerProvider._()
     : super(
         from: null,
@@ -84,7 +88,9 @@ final class CheckoutControllerProvider
 }
 
 String _$checkoutControllerHash() =>
-    r'd354ee2de7894fd10dd08deeee27d1a52f21c3da';
+    r'5463f8f2112891cefa2a72cf266afe27a7e1e677';
+
+/// Manages checkout selections, form validation rules, address formatting, and order placement.
 
 abstract class _$CheckoutController extends $Notifier<CheckoutState> {
   CheckoutState build();

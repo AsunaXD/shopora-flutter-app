@@ -4,12 +4,17 @@ enum HomeStatus { initial, loading, loaded, error }
 
 enum ProductFilterChip { all, topRated, under50, bestValue }
 
+/// Pure immutable state holder for Home screen (variables only — filtering/paging live in HomeController).
 class HomeState {
   static const int pageSize = 6;
 
   const HomeState({
     this.status = HomeStatus.initial,
     this.products = const [],
+    this.filteredProducts = const [],
+    this.visibleProducts = const [],
+    this.wishlistProducts = const [],
+    this.hasMoreProducts = false,
     this.searchQuery = '',
     this.selectedCategory = 'all',
     this.selectedChip = ProductFilterChip.all,
@@ -22,6 +27,10 @@ class HomeState {
 
   final HomeStatus status;
   final List<Product> products;
+  final List<Product> filteredProducts;
+  final List<Product> visibleProducts;
+  final List<Product> wishlistProducts;
+  final bool hasMoreProducts;
   final String searchQuery;
   final String selectedCategory;
   final ProductFilterChip selectedChip;
@@ -31,50 +40,13 @@ class HomeState {
   final bool isLoadingMore;
   final String? errorMessage;
 
-  bool get isLoading => status == HomeStatus.loading;
-  bool get hasError => status == HomeStatus.error;
-
-  List<Product> get filteredProducts {
-    final query = searchQuery.trim().toLowerCase();
-
-    return products.where((product) {
-      final matchesCategory =
-          selectedCategory == 'all' || product.category == selectedCategory;
-
-      final matchesSearch = query.isEmpty ||
-          product.title.toLowerCase().contains(query) ||
-          product.category.toLowerCase().contains(query) ||
-          product.description.toLowerCase().contains(query);
-
-      final matchesChip = switch (selectedChip) {
-        ProductFilterChip.all => true,
-        ProductFilterChip.topRated => product.rating.rate >= 4.0,
-        ProductFilterChip.under50 => product.price < 50.0,
-        ProductFilterChip.bestValue =>
-          product.price <= 120.0 && product.rating.rate >= 3.5,
-      };
-
-      return matchesCategory && matchesSearch && matchesChip;
-    }).toList();
-  }
-
-  /// Lazily sliced view of [filteredProducts] expanded automatically as the user scrolls.
-  List<Product> get visibleProducts {
-    final filtered = filteredProducts;
-    if (visibleCount >= filtered.length) return filtered;
-    return filtered.take(visibleCount).toList();
-  }
-
-  bool get hasMoreProducts => filteredProducts.length > visibleCount;
-
-  List<Product> get wishlistProducts =>
-      products.where((p) => wishlistIds.contains(p.id)).toList();
-
-  bool isWishlisted(int productId) => wishlistIds.contains(productId);
-
   HomeState copyWith({
     HomeStatus? status,
     List<Product>? products,
+    List<Product>? filteredProducts,
+    List<Product>? visibleProducts,
+    List<Product>? wishlistProducts,
+    bool? hasMoreProducts,
     String? searchQuery,
     String? selectedCategory,
     ProductFilterChip? selectedChip,
@@ -88,6 +60,10 @@ class HomeState {
     return HomeState(
       status: status ?? this.status,
       products: products ?? this.products,
+      filteredProducts: filteredProducts ?? this.filteredProducts,
+      visibleProducts: visibleProducts ?? this.visibleProducts,
+      wishlistProducts: wishlistProducts ?? this.wishlistProducts,
+      hasMoreProducts: hasMoreProducts ?? this.hasMoreProducts,
       searchQuery: searchQuery ?? this.searchQuery,
       selectedCategory: selectedCategory ?? this.selectedCategory,
       selectedChip: selectedChip ?? this.selectedChip,

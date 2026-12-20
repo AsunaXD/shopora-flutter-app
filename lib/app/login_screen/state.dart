@@ -15,10 +15,6 @@ class LoginState {
   final String username;
   final String? errorMessage;
 
-  bool get isLoading => status == LoginStatus.loading;
-  bool get isSuccess => status == LoginStatus.success;
-  bool get hasError => status == LoginStatus.error;
-
   LoginState copyWith({
     LoginStatus? status,
     bool? obscurePassword,

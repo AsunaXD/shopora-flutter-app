@@ -16,10 +16,48 @@ part 'provider.g.dart';
 CartService cartService(Ref ref) => const CartService();
 
 /// Global cart state kept alive across all screens.
+/// All pricing, shipping, discount, and quantity calculations live here.
 @Riverpod(keepAlive: true)
 class CartController extends _$CartController {
   @override
   CartState build() => const CartState();
+
+  CartState _computeState({
+    required List<CartItem> items,
+    required String? promoCode,
+    required bool promoApplied,
+    required String? promoMessage,
+  }) {
+    final isEmpty = items.isEmpty;
+    final totalQuantity =
+        items.fold<int>(0, (sum, item) => sum + item.quantity);
+    final subtotal =
+        items.fold<double>(0.0, (sum, item) => sum + item.lineTotal);
+    final discount =
+        promoApplied ? subtotal * AppConstants.demoPromoDiscountRate : 0.0;
+    final shippingFee = isEmpty
+        ? 0.0
+        : (subtotal >= AppConstants.freeShippingThreshold
+            ? 0.0
+            : AppConstants.standardShippingFee);
+    final remainingForFreeShipping =
+        (AppConstants.freeShippingThreshold - subtotal).clamp(0.0, 999999.0);
+    final total = (subtotal - discount + shippingFee).clamp(0.0, 999999.0);
+
+    return CartState(
+      items: items,
+      promoCode: promoCode,
+      promoApplied: promoApplied,
+      promoMessage: promoMessage,
+      isEmpty: isEmpty,
+      totalQuantity: totalQuantity,
+      subtotal: subtotal,
+      discount: discount,
+      shippingFee: shippingFee,
+      remainingForFreeShipping: remainingForFreeShipping,
+      total: total,
+    );
+  }
 
   void addProduct(
     Product product, {
@@ -45,7 +83,12 @@ class CartController extends _$CartController {
       updated.add(incoming);
     }
 
-    state = state.copyWith(items: updated);
+    state = _computeState(
+      items: updated,
+      promoCode: state.promoCode,
+      promoApplied: state.promoApplied,
+      promoMessage: state.promoMessage,
+    );
   }
 
   void incrementQuantity(String key) {
@@ -55,7 +98,12 @@ class CartController extends _$CartController {
       }
       return item;
     }).toList();
-    state = state.copyWith(items: updated);
+    state = _computeState(
+      items: updated,
+      promoCode: state.promoCode,
+      promoApplied: state.promoApplied,
+      promoMessage: state.promoMessage,
+    );
   }
 
   void decrementQuantity(String key) {
@@ -69,44 +117,65 @@ class CartController extends _$CartController {
         updated.add(item);
       }
     }
-    state = state.copyWith(items: updated);
+    state = _computeState(
+      items: updated,
+      promoCode: state.promoCode,
+      promoApplied: state.promoApplied,
+      promoMessage: state.promoMessage,
+    );
   }
 
   void removeItem(String key) {
     final updated = state.items.where((item) => item.key != key).toList();
-    state = state.copyWith(items: updated);
+    state = _computeState(
+      items: updated,
+      promoCode: state.promoCode,
+      promoApplied: state.promoApplied,
+      promoMessage: state.promoMessage,
+    );
   }
 
   bool applyPromoCode(String rawCode) {
     final code = rawCode.trim().toUpperCase();
     if (code.isEmpty) {
-      state = state.copyWith(
+      state = _computeState(
+        items: state.items,
+        promoCode: null,
         promoApplied: false,
-        promoMessage: 'Enter a promo code (try ${AppConstants.demoPromoCode}).',
+        promoMessage:
+            'Enter a promo code (try ${AppConstants.demoPromoCode}).',
       );
       return false;
     }
 
     final valid = ref.read(cartServiceProvider).validatePromoCode(code);
     if (valid) {
-      state = state.copyWith(
+      state = _computeState(
+        items: state.items,
         promoCode: code,
         promoApplied: true,
         promoMessage: '10% discount applied with $code!',
       );
       return true;
     } else {
-      state = state.copyWith(
-        promoApplied: false,
+      state = _computeState(
+        items: state.items,
         promoCode: code,
-        promoMessage: 'Invalid code. Try ${AppConstants.demoPromoCode} for 10% off.',
+        promoApplied: false,
+        promoMessage:
+            'Invalid code. Try ${AppConstants.demoPromoCode} for 10% off.',
       );
       return false;
     }
   }
 
   void removePromo() {
-    state = state.copyWith(clearPromo: true);
+    state = _computeState(
+      items: state.items,
+      promoCode: null,
+      promoApplied: false,
+      promoMessage: null,
+    );
   }
 
   void clearCart() {

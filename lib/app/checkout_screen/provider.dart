@@ -15,8 +15,12 @@ part 'provider.g.dart';
 @riverpod
 CheckoutService checkoutService(Ref ref) => const CheckoutService();
 
+/// Manages checkout selections, form validation rules, address formatting, and order placement.
 @riverpod
 class CheckoutController extends _$CheckoutController {
+  static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final _nonDigitsRegex = RegExp(r'\D');
+
   @override
   CheckoutState build() => const CheckoutState();
 
@@ -28,11 +32,65 @@ class CheckoutController extends _$CheckoutController {
     state = state.copyWith(selectedPaymentMethod: method);
   }
 
+  String? validateName(String? value) {
+    if (value == null || value.trim().length < 2) {
+      return 'Please enter your full name.';
+    }
+    return null;
+  }
+
+  String? validateEmail(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty || !_emailRegex.hasMatch(text)) {
+      return 'Enter a valid email address.';
+    }
+    return null;
+  }
+
+  String? validatePhone(String? value) {
+    final digits = (value ?? '').replaceAll(_nonDigitsRegex, '');
+    if (digits.length < 7) {
+      return 'Enter a valid phone number.';
+    }
+    return null;
+  }
+
+  String? validateAddress(String? value) {
+    if (value == null || value.trim().length < 5) {
+      return 'Please enter your shipping address.';
+    }
+    return null;
+  }
+
+  String? validateCity(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Required';
+    }
+    return null;
+  }
+
+  String? validateZip(String? value) {
+    if (value == null || value.trim().length < 3) {
+      return 'Invalid';
+    }
+    return null;
+  }
+
+  String formatFullAddress({
+    required String street,
+    required String city,
+    required String zip,
+  }) {
+    return '${street.trim()}, ${city.trim()} ${zip.trim()}';
+  }
+
   Future<PlacedOrder?> placeOrder({
     required String customerName,
     required String email,
     required String phone,
-    required String address,
+    required String streetAddress,
+    required String city,
+    required String zip,
   }) async {
     final cartState = ref.read(cartControllerProvider);
     if (cartState.isEmpty) {
@@ -46,11 +104,16 @@ class CheckoutController extends _$CheckoutController {
     state = state.copyWith(status: CheckoutStatus.submitting, clearError: true);
 
     try {
+      final fullAddress = formatFullAddress(
+        street: streetAddress,
+        city: city,
+        zip: zip,
+      );
       final order = await ref.read(checkoutServiceProvider).placeMockOrder(
             customerName: customerName,
             email: email,
             phone: phone,
-            address: address,
+            address: fullAddress,
             addressLabel: state.selectedAddressLabel,
             paymentMethod: state.selectedPaymentMethod,
             items: cartState.items,

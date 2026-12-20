@@ -5,12 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../constants/constants.dart';
 import '../../routes/routes.dart';
 import '../../widgets/widgets.dart';
-import '../cart_screen/provider.dart';
 import '../home_screen/provider.dart';
 import 'provider.dart';
 
-/// Product Details screen replicating Image 1's hero image + floating actions,
-/// thumbnail strip feel, size/color selectors, and pinned Total + Add to Cart bar.
+/// Pure UI Product Details screen wired to [productDetailControllerProvider].
 class ProductDetailView extends ConsumerWidget {
   const ProductDetailView({
     super.key,
@@ -19,23 +17,13 @@ class ProductDetailView extends ConsumerWidget {
 
   final Product product;
 
-  static const _sizes = ['S', 'M', 'L', 'XL', 'XXL'];
-  static const _colorOptions = <_ColorSwatch>[
-    _ColorSwatch(name: 'Coral', color: Color(0xFFF24B4B)),
-    _ColorSwatch(name: 'Sand', color: Color(0xFFD6B59C)),
-    _ColorSwatch(name: 'Charcoal', color: Color(0xFF1F2937)),
-    _ColorSwatch(name: 'Brown', color: Color(0xFF92400E)),
-    _ColorSwatch(name: 'Slate', color: Color(0xFF64748B)),
-  ];
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final detailState = ref.watch(productDetailControllerProvider(product.id));
+    final detailState = ref.watch(productDetailControllerProvider(product));
+    final detailNotifier =
+        ref.read(productDetailControllerProvider(product).notifier);
     final homeState = ref.watch(homeControllerProvider);
-    final isWishlisted = homeState.isWishlisted(product.id);
-    final selectedColor = _colorOptions[
-        detailState.selectedColorIndex.clamp(0, _colorOptions.length - 1)];
-    final totalPrice = product.price * detailState.quantity;
+    final isWishlisted = homeState.wishlistIds.contains(product.id);
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -166,10 +154,7 @@ class ProductDetailView extends ConsumerWidget {
                           style: AppTextStyles.bodyMedium,
                         ),
                         GestureDetector(
-                          onTap: () => ref
-                              .read(productDetailControllerProvider(product.id)
-                                  .notifier)
-                              .toggleDescription(),
+                          onTap: detailNotifier.toggleDescription,
                           child: Padding(
                             padding: EdgeInsets.only(top: 4.h),
                             child: Text(
@@ -192,14 +177,10 @@ class ProductDetailView extends ConsumerWidget {
                           Wrap(
                             spacing: 10.w,
                             runSpacing: 8.h,
-                            children: _sizes.map((size) {
+                            children: ProductDetailController.sizes.map((size) {
                               final selected = detailState.selectedSize == size;
                               return GestureDetector(
-                                onTap: () => ref
-                                    .read(productDetailControllerProvider(
-                                            product.id)
-                                        .notifier)
-                                    .selectSize(size),
+                                onTap: () => detailNotifier.selectSize(size),
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 160),
                                   width: 50.w,
@@ -239,7 +220,7 @@ class ProductDetailView extends ConsumerWidget {
                             children: [
                               const TextSpan(text: 'Select Color : '),
                               TextSpan(
-                                text: selectedColor.name,
+                                text: detailState.selectedColorName,
                                 style: const TextStyle(
                                   color: AppColors.textSecondary,
                                   fontWeight: FontWeight.w500,
@@ -250,17 +231,15 @@ class ProductDetailView extends ConsumerWidget {
                         ),
                         SizedBox(height: 10.h),
                         Row(
-                          children:
-                              List.generate(_colorOptions.length, (index) {
-                            final swatch = _colorOptions[index];
+                          children: List.generate(
+                              ProductDetailController.colorOptions.length,
+                              (index) {
+                            final swatch =
+                                ProductDetailController.colorOptions[index];
                             final selected =
                                 detailState.selectedColorIndex == index;
                             return GestureDetector(
-                              onTap: () => ref
-                                  .read(productDetailControllerProvider(
-                                          product.id)
-                                      .notifier)
-                                  .selectColor(index),
+                              onTap: () => detailNotifier.selectColor(index),
                               child: Container(
                                 margin: EdgeInsets.only(right: 12.w),
                                 padding: EdgeInsets.all(2.5.r),
@@ -296,16 +275,8 @@ class ProductDetailView extends ConsumerWidget {
                               quantity: detailState.quantity,
                               filledButtons: true,
                               backgroundColor: AppColors.surfaceVariant,
-                              onDecrement: () => ref
-                                  .read(productDetailControllerProvider(
-                                          product.id)
-                                      .notifier)
-                                  .decrementQuantity(),
-                              onIncrement: () => ref
-                                  .read(productDetailControllerProvider(
-                                          product.id)
-                                      .notifier)
-                                  .incrementQuantity(),
+                              onDecrement: detailNotifier.decrementQuantity,
+                              onIncrement: detailNotifier.incrementQuantity,
                             ),
                           ],
                         ),
@@ -344,7 +315,7 @@ class ProductDetailView extends ConsumerWidget {
                   children: [
                     Text('Total Price', style: AppTextStyles.bodySmall),
                     Text(
-                      AppFormatters.formatCurrency(totalPrice),
+                      AppFormatters.formatCurrency(detailState.totalPrice),
                       style: AppTextStyles.headline.copyWith(fontSize: 20.sp),
                     ),
                   ],
@@ -353,14 +324,7 @@ class ProductDetailView extends ConsumerWidget {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: () {
-                      ref.read(cartControllerProvider.notifier).addProduct(
-                            product,
-                            quantity: detailState.quantity,
-                            selectedSize: product.isClothing
-                                ? detailState.selectedSize
-                                : null,
-                            selectedColorName: selectedColor.name,
-                          );
+                      detailNotifier.addToCart();
                       ScaffoldMessenger.of(context)
                         ..hideCurrentSnackBar()
                         ..showSnackBar(
@@ -390,10 +354,4 @@ class ProductDetailView extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _ColorSwatch {
-  const _ColorSwatch({required this.name, required this.color});
-  final String name;
-  final Color color;
 }

@@ -12,24 +12,6 @@ class OrderConfirmationView extends StatelessWidget {
 
   final PlacedOrder order;
 
-  String _formatDate(DateTime date) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -190,7 +172,8 @@ class OrderConfirmationView extends StatelessWidget {
                             SizedBox(height: 8.h),
                             SummaryRow(
                               label: 'Est. Delivery',
-                              value: _formatDate(order.estimatedDelivery),
+                              value: AppFormatters.formatDate(
+                                  order.estimatedDelivery),
                               wrapValue: true,
                             ),
                             Padding(

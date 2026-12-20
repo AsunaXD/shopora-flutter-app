@@ -27,7 +27,7 @@ class LoginController extends _$LoginController {
   }
 
   void clearError() {
-    if (state.hasError || state.errorMessage != null) {
+    if (state.status == LoginStatus.error || state.errorMessage != null) {
       state = state.copyWith(status: LoginStatus.initial, clearError: true);
     }
   }
@@ -71,5 +71,9 @@ class LoginController extends _$LoginController {
       username: 'Guest Shopper',
       clearError: true,
     );
+  }
+
+  void logout() {
+    state = const LoginState();
   }
 }

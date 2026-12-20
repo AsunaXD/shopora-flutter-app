@@ -9,9 +9,6 @@ class SplashState {
   final SplashStatus status;
   final String? errorMessage;
 
-  bool get isReady => status == SplashStatus.ready;
-  bool get hasError => status == SplashStatus.error;
-
   SplashState copyWith({
     SplashStatus? status,
     String? errorMessage,

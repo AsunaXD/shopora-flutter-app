@@ -69,6 +69,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
   @override
   Widget build(BuildContext context) {
     final loginState = ref.watch(loginControllerProvider);
+    final isLoading = loginState.status == LoginStatus.loading;
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -103,7 +104,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       TextButton(
-                        onPressed: loginState.isLoading ? null : _onSkip,
+                        onPressed: isLoading ? null : _onSkip,
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.textSecondary,
                           padding: EdgeInsets.symmetric(
@@ -272,7 +273,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                   SizedBox(
                     height: 52.h,
                     child: ElevatedButton(
-                      onPressed: loginState.isLoading ? null : _onSignIn,
+                      onPressed: isLoading ? null : _onSignIn,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: AppColors.textOnPrimary,
@@ -281,7 +282,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                           borderRadius: BorderRadius.circular(14.r),
                         ),
                       ),
-                      child: loginState.isLoading
+                      child: isLoading
                           ? SizedBox(
                               width: 22.r,
                               height: 22.r,

@@ -57,14 +57,18 @@ final class ProductDetailServiceProvider
 String _$productDetailServiceHash() =>
     r'5d09fae573a769ccc4c2fe77fdd1e172832bc721';
 
+/// Manages product detail selections, live total price calculation, and cart addition.
+
 @ProviderFor(ProductDetailController)
 final productDetailControllerProvider = ProductDetailControllerFamily._();
 
+/// Manages product detail selections, live total price calculation, and cart addition.
 final class ProductDetailControllerProvider
     extends $NotifierProvider<ProductDetailController, ProductDetailState> {
+  /// Manages product detail selections, live total price calculation, and cart addition.
   ProductDetailControllerProvider._({
     required ProductDetailControllerFamily super.from,
-    required int super.argument,
+    required Product super.argument,
   }) : super(
          retry: null,
          name: r'productDetailControllerProvider',
@@ -108,7 +112,9 @@ final class ProductDetailControllerProvider
 }
 
 String _$productDetailControllerHash() =>
-    r'44684d0f607d81f49231f4cf112f96066684e9ff';
+    r'beca1b70cb86e7b296997702daeb383a55c689e2';
+
+/// Manages product detail selections, live total price calculation, and cart addition.
 
 final class ProductDetailControllerFamily extends $Family
     with
@@ -117,7 +123,7 @@ final class ProductDetailControllerFamily extends $Family
           ProductDetailState,
           ProductDetailState,
           ProductDetailState,
-          int
+          Product
         > {
   ProductDetailControllerFamily._()
     : super(
@@ -128,18 +134,22 @@ final class ProductDetailControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  ProductDetailControllerProvider call(int productId) =>
-      ProductDetailControllerProvider._(argument: productId, from: this);
+  /// Manages product detail selections, live total price calculation, and cart addition.
+
+  ProductDetailControllerProvider call(Product product) =>
+      ProductDetailControllerProvider._(argument: product, from: this);
 
   @override
   String toString() => r'productDetailControllerProvider';
 }
 
-abstract class _$ProductDetailController extends $Notifier<ProductDetailState> {
-  late final _$args = ref.$arg as int;
-  int get productId => _$args;
+/// Manages product detail selections, live total price calculation, and cart addition.
 
-  ProductDetailState build(int productId);
+abstract class _$ProductDetailController extends $Notifier<ProductDetailState> {
+  late final _$args = ref.$arg as Product;
+  Product get product => _$args;
+
+  ProductDetailState build(Product product);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {

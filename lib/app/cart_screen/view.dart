@@ -92,7 +92,7 @@ class _CartViewState extends ConsumerState<CartView> {
                                 SizedBox(width: 8.w),
                                 Expanded(
                                   child: Text(
-                                    'Add ${AppFormatters.formatCurrency(AppConstants.freeShippingThreshold - cartState.subtotal)} more for free shipping!',
+                                    'Add ${AppFormatters.formatCurrency(cartState.remainingForFreeShipping)} more for free shipping!',
                                     style: AppTextStyles.bodySmall.copyWith(
                                       color: AppColors.primaryDark,
                                       fontWeight: FontWeight.w600,

@@ -2,6 +2,7 @@ import '../../models/order.dart';
 
 enum CheckoutStatus { initial, submitting, success, error }
 
+/// Pure immutable state holder for Checkout screen (variables only).
 class CheckoutState {
   const CheckoutState({
     this.status = CheckoutStatus.initial,
@@ -16,8 +17,6 @@ class CheckoutState {
   final String selectedPaymentMethod;
   final PlacedOrder? placedOrder;
   final String? errorMessage;
-
-  bool get isSubmitting => status == CheckoutStatus.submitting;
 
   CheckoutState copyWith({
     CheckoutStatus? status,

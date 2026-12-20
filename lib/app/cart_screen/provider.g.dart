@@ -51,14 +51,17 @@ final class CartServiceProvider
 String _$cartServiceHash() => r'f034a78169b1d1e95d83094f236683545ec23e47';
 
 /// Global cart state kept alive across all screens.
+/// All pricing, shipping, discount, and quantity calculations live here.
 
 @ProviderFor(CartController)
 final cartControllerProvider = CartControllerProvider._();
 
 /// Global cart state kept alive across all screens.
+/// All pricing, shipping, discount, and quantity calculations live here.
 final class CartControllerProvider
     extends $NotifierProvider<CartController, CartState> {
   /// Global cart state kept alive across all screens.
+  /// All pricing, shipping, discount, and quantity calculations live here.
   CartControllerProvider._()
     : super(
         from: null,
@@ -86,9 +89,10 @@ final class CartControllerProvider
   }
 }
 
-String _$cartControllerHash() => r'e14b07760f1f083e3280677474f06c5163d177e5';
+String _$cartControllerHash() => r'b9c6048d19a6434ec362ccba0194f178c865d0e1';
 
 /// Global cart state kept alive across all screens.
+/// All pricing, shipping, discount, and quantity calculations live here.
 
 abstract class _$CartController extends $Notifier<CartState> {
   CartState build();

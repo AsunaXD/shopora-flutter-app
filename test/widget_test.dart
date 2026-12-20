@@ -127,9 +127,9 @@ void main() {
 
     // Wishlist toggle
     notifier.toggleWishlist(1);
-    expect(container.read(homeControllerProvider).isWishlisted(1), true);
+    expect(container.read(homeControllerProvider).wishlistIds.contains(1), true);
     notifier.toggleWishlist(1);
-    expect(container.read(homeControllerProvider).isWishlisted(1), false);
+    expect(container.read(homeControllerProvider).wishlistIds.contains(1), false);
   });
 
   test('CartController adds, increments, decrements, applies promo, and totals',

@@ -50,11 +50,15 @@ final class HomeServiceProvider
 
 String _$homeServiceHash() => r'9f2a26125f6c9d08f6ad9de8e020131999202d84';
 
+/// Manages product catalog fetching, filtering, search, pagination, and wishlist.
+
 @ProviderFor(HomeController)
 final homeControllerProvider = HomeControllerProvider._();
 
+/// Manages product catalog fetching, filtering, search, pagination, and wishlist.
 final class HomeControllerProvider
     extends $NotifierProvider<HomeController, HomeState> {
+  /// Manages product catalog fetching, filtering, search, pagination, and wishlist.
   HomeControllerProvider._()
     : super(
         from: null,
@@ -82,7 +86,9 @@ final class HomeControllerProvider
   }
 }
 
-String _$homeControllerHash() => r'7d44b4791d0864f8b7d2633e957c138a2cc660b7';
+String _$homeControllerHash() => r'7cca101823fc8df7101cdccf005d94fe5373959e';
+
+/// Manages product catalog fetching, filtering, search, pagination, and wishlist.
 
 abstract class _$HomeController extends $Notifier<HomeState> {
   HomeState build();

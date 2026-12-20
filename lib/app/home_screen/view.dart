@@ -51,10 +51,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
   }
 
   void _quickAddToCart(Product product) {
-    ref.read(cartControllerProvider.notifier).addProduct(
-          product,
-          selectedSize: product.isClothing ? 'M' : null,
-        );
+    ref.read(homeControllerProvider.notifier).quickAddToCart(product);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -144,7 +141,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                 onChipSelected: homeNotifier.selectFilterChip,
               ),
             ),
-            if (homeState.isLoading)
+            if (homeState.status == HomeStatus.loading)
               SliverPadding(
                 padding: EdgeInsets.symmetric(
                     horizontal: AppSpacing.screenHorizontal.w),
@@ -156,7 +153,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                   gridDelegate: _productGridDelegate(),
                 ),
               )
-            else if (homeState.hasError)
+            else if (homeState.status == HomeStatus.error)
               SliverToBoxAdapter(
                 child: EmptyStateView(
                   icon: Icons.wifi_off_rounded,
@@ -189,7 +186,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                       final product = products[index];
                       return ProductCard(
                         product: product,
-                        isWishlisted: homeState.isWishlisted(product.id),
+                        isWishlisted: homeState.wishlistIds.contains(product.id),
                         onTap: () => context.pushProductDetail(product),
                         onToggleWishlist: () =>
                             homeNotifier.toggleWishlist(product.id),
